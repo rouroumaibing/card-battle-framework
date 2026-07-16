@@ -1,0 +1,328 @@
+/* framework/ui/shell/fx/fx.css — game-agnostic FX 图元的 keyframe + 结构样式。
+   与 sibling particleEngine.mjs / videoOverlay.mjs 逐字对齐（类名/CSS 变量由 JS 发出）。
+   颜色策略：无 hex、无游戏专属字符串。取色一律走
+     var(--fx-color, <theme-token 兜底>)   — --fx-color 为 JS 可选注入的逐元素覆盖色，
+   或纯灰阶 rgba(0,0,0,a)/rgba(255,255,255,a)（仅用于压暗/闪白/阴影），
+   或 currentColor（SVG beam 的 stroke 由 JS 设置）。
+   theme token 由各游戏 themeLoader 注入：--danger --ok --accent --neutral
+   --bg-0 --bg-1 --text-0 --text-1 --font-number。 */
+
+/* ============================================================
+   伤害数字（damageNumber）：绝对定位 + 上浮淡出 1s
+   kind ∈ {normal, crit, heal, shield, overflow} → .fx-dmg-<kind>
+   ============================================================ */
+.fx-damage-number {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+  font-family: var(--font-number);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  animation: fx-float-up 1s ease-out forwards;
+}
+.fx-dmg-normal   { color: var(--fx-color, var(--danger)); }
+.fx-dmg-crit {
+  color: var(--fx-color, var(--danger));
+  font-size: 32px;
+  animation: fx-float-up-crit 1s ease-out forwards;
+}
+.fx-dmg-heal     { color: var(--fx-color, var(--ok)); }
+.fx-dmg-shield   { color: var(--fx-color, var(--accent)); }
+.fx-dmg-overflow { color: var(--fx-color, var(--neutral)); }
+
+@keyframes fx-float-up {
+  0%   { opacity: 1; transform: translate(-50%, -50%) translateY(0); }
+  100% { opacity: 0; transform: translate(-50%, -50%) translateY(-50px); }
+}
+@keyframes fx-float-up-crit {
+  0%   { opacity: 1; transform: translate(-50%, -50%) translateY(0) scale(1.3); }
+  50%  {              transform: translate(-50%, -50%) translateY(-25px) scale(1.1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) translateY(-60px) scale(0.8); }
+}
+
+/* ============================================================
+   投弹（bombTrajectory）：~12px 圆，JS 用 transform 送飞
+   ============================================================ */
+.fx-bomb {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fx-color, var(--accent));
+  box-shadow: 0 0 8px var(--fx-color, var(--accent));
+  transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* ============================================================
+   AOE 爆炸（aoeExplosion）：JS 内联 left/top/width/height
+   ============================================================ */
+.fx-explosion {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--fx-color, var(--accent)) 0%, transparent 70%);
+  animation: fx-explode 0.6s ease-out forwards;
+}
+@keyframes fx-explode {
+  0%   { transform: scale(0);   opacity: 1; }
+  50%  { transform: scale(1.2); opacity: 0.8; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* ============================================================
+   电弧闪电 / 光束（arcLightning + beam）：全屏 SVG
+   .fx-lightning-svg 上设 color，供子元素 currentColor 取用
+   ============================================================ */
+.fx-lightning-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 10;
+  color: var(--fx-color, var(--accent));
+}
+.fx-lightning-path {
+  fill: none;
+  stroke: var(--fx-color, var(--accent));
+  stroke-width: 3;
+  filter: drop-shadow(0 0 6px var(--fx-color, var(--accent)));
+  animation: fx-lightning-flash 0.3s ease-out forwards;
+}
+@keyframes fx-lightning-flash {
+  0%   { opacity: 1;   stroke-width: 4; }
+  50%  { opacity: 0.6; stroke-width: 2; }
+  100% { opacity: 0;   stroke-width: 1; }
+}
+/* beam 的 stroke 由 JS 逐元素设置（颜色或 currentColor）——CSS 不硬编码 stroke。 */
+.fx-beam-line {
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px currentColor);
+}
+
+/* ============================================================
+   心灵控制波（mindControlWave）：环形扩散
+   ============================================================ */
+.fx-mind-wave {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid var(--fx-color, var(--accent));
+  box-shadow: 0 0 12px var(--fx-color, var(--accent));
+  transform: translate(-50%, -50%) scale(0);
+  animation: fx-mind-wave 0.8s ease-out forwards;
+}
+@keyframes fx-mind-wave {
+  0%   { opacity: 1; transform: translate(-50%, -50%) scale(0); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(6); }
+}
+
+/* ============================================================
+   治疗粒子（heal）：~6px 圆上浮；JS 设逐粒子 animation-delay
+   ============================================================ */
+.fx-heal-particle {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--fx-color, var(--ok));
+  box-shadow: 0 0 8px var(--fx-color, var(--ok));
+  animation: fx-heal-rise 0.8s ease-out forwards;
+}
+@keyframes fx-heal-rise {
+  0%   { opacity: 1; transform: translate(-50%, -50%) translateY(0); }
+  100% { opacity: 0; transform: translate(-50%, -50%) translateY(-40px); }
+}
+
+/* ============================================================
+   护甲碎片（armor）：~4px 方块飞出；JS 内联 --dx/--dy
+   ============================================================ */
+.fx-armor-shard {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+  width: 4px;
+  height: 4px;
+  transform: translate(-50%, -50%);
+  background: var(--fx-color, var(--neutral));
+  animation: fx-shard-fly 0.6s ease-out forwards;
+}
+@keyframes fx-shard-fly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate(0, 0) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(var(--dx, 20px), var(--dy, -30px)) rotate(180deg);
+  }
+}
+
+/* ============================================================
+   冰冻晶体（freeze）：~8px 方块旋转；JS 设逐晶体 animation-delay
+   ============================================================ */
+.fx-freeze-crystal {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+  background: var(--fx-color, var(--accent));
+  box-shadow: 0 0 6px var(--fx-color, var(--accent));
+  animation: fx-freeze-spin 1s ease-out forwards;
+}
+@keyframes fx-freeze-spin {
+  0%   { opacity: 1;   transform: translate(-50%, -50%) scale(0) rotate(0deg); }
+  50%  { opacity: 0.8; transform: translate(-50%, -50%) scale(1.2) rotate(180deg); }
+  100% { opacity: 0;   transform: translate(-50%, -50%) scale(0.5) rotate(360deg); }
+}
+
+/* ============================================================
+   屏幕震动（screenShake）：JS 内联 --shake-intensity / --shake-duration
+   ============================================================ */
+.screen-shake {
+  animation: fx-screen-shake var(--shake-duration, 200ms) ease-in-out;
+}
+@keyframes fx-screen-shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(calc(var(--shake-intensity, 8px) * -1), 0); }
+  40% { transform: translate(var(--shake-intensity, 8px), 0); }
+  60% { transform: translate(calc(var(--shake-intensity, 8px) * -0.6), 0); }
+  80% { transform: translate(calc(var(--shake-intensity, 8px) * 0.6), 0); }
+}
+
+/* ============================================================
+   法术视频叠加层（videoOverlay.mjs → document.body）
+   ============================================================ */
+.spellfx-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.spellfx-video {
+  z-index: 440;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 1);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.spellfx-video video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: rgba(0, 0, 0, 1);
+}
+.spellfx-skip {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  animation: fx-skip-fade-in 0.4s ease-out 1s forwards;
+}
+@keyframes fx-skip-fade-in {
+  to { opacity: 1; }
+}
+
+/* ============================================================
+   HUD 装饰图元（cyberpunk restyle）——全走 var(--…)；白色高光用中性
+   rgba(255,255,255,a)（不含 #，不命中 hex grep）。
+   ============================================================ */
+
+/* 光带扫过：由 .btn::before 承载，hover 播放 */
+@keyframes hud-shine {
+  0%   { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+  10%  { opacity: 1; }
+  100% { transform: translateX(240%) skewX(-18deg); opacity: 0; }
+}
+
+/* 边框/位移高频抖动：hover 短促触发 */
+@keyframes hud-glitch {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-1px, 1px); }
+  40% { transform: translate(1px, -1px); }
+  60% { transform: translate(-1px, 0); }
+  80% { transform: translate(1px, 1px); }
+}
+
+/* 扫描线叠层：给容器加 .hud-scanlines（备用工具类） */
+.hud-scanlines { position: relative; }
+.hud-scanlines::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: repeating-linear-gradient(to bottom,
+    var(--hud-line) 0, var(--hud-line) 1px, transparent 1px, transparent 3px);
+  opacity: 0.35;
+}
+
+/* 四角准星：给容器加 .hud-corner（备用工具类）；单伪元素 8 段渐变画 4 个 L 形 */
+.hud-corner { position: relative; }
+.hud-corner::before {
+  content: ""; position: absolute; inset: 6px; pointer-events: none; z-index: 2;
+  background:
+    linear-gradient(var(--accent-2), var(--accent-2)) top left,
+    linear-gradient(var(--accent-2), var(--accent-2)) top left,
+    linear-gradient(var(--accent-2), var(--accent-2)) top right,
+    linear-gradient(var(--accent-2), var(--accent-2)) top right,
+    linear-gradient(var(--accent-2), var(--accent-2)) bottom left,
+    linear-gradient(var(--accent-2), var(--accent-2)) bottom left,
+    linear-gradient(var(--accent-2), var(--accent-2)) bottom right,
+    linear-gradient(var(--accent-2), var(--accent-2)) bottom right;
+  background-repeat: no-repeat;
+  background-size: 14px 1px, 1px 14px, 14px 1px, 1px 14px,
+                   14px 1px, 1px 14px, 14px 1px, 1px 14px;
+}
+
+/* ============================================================
+   reduced-motion：为运动敏感用户降级——彻底关闭震屏这类大位移，
+   并移除/缩短粒子动画（图元仍由 JS 定时移除，不会滞留）。
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .screen-shake {
+    animation: none !important;
+    transform: none !important;
+  }
+  .fx-damage-number,
+  .fx-dmg-crit,
+  .fx-explosion,
+  .fx-lightning-path,
+  .fx-beam-line,
+  .fx-mind-wave,
+  .fx-heal-particle,
+  .fx-armor-shard,
+  .fx-freeze-crystal {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .fx-bomb {
+    transition-duration: 0.01ms !important;
+  }
+  .spellfx-skip {
+    animation: none !important;
+    opacity: 1;
+  }
+}
