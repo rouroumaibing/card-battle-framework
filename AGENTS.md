@@ -88,3 +88,4 @@
   - 历史记录：2026-07-16 聊天消息乐观更新切片归档，提炼进 `docs/PROJECT_EXPERIENCES.md` 第 26 条（乐观更新 + 去重逻辑 + 离线支持）。
   - 历史记录：2026-07-16 AI对战子任务过程文件归档，将 `docs/superpowers/plans/task-{1..10}-{brief,report}.md`（20 份子任务计划/报告）+ `.superpowers/sdd/progress.md` 归档至 `.RecycleBin/`，经验已提炼进 `docs/PROJECT_EXPERIENCES.md` 第 24 条。
   - 历史记录：2026-07-16 屏幕 padding-top 统一修复切片归档，提炼进 `docs/PROJECT_EXPERIENCES.md` 第 27 条（6 个屏幕 padding-top 统一为 76px，修复 tab-bar 遮挡），并删除 `docs/superpowers/specs/2026-07-16-screen-padding-fix-design.md`。
+  - 历史记录：2026-07-16 双语 README 切片归档，提炼进 `docs/PROJECT_EXPERIENCES.md` 第 28 条（根框架 + crimsonfront 各一对镜像双语 README），并删除 `docs/superpowers/{plans,specs}/2026-07-16-crimsonfront-readme*`（1 计划 + 1 规格）。

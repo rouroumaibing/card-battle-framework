@@ -1,1 +1,37 @@
+# Game packages (kept private)
 card-games/
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+framework/engine/dist/
+
+# Desktop release artifacts
+*.dmg
+*.exe
+*.app
+
+# Cache
+.cache/
+
+# macOS
+.DS_Store
+
+# Environment & secrets
+.env
+.env.*
+
+# Logs
+*.log
+
+# Temp files
+*.tmp
+*~
+
+# Superpowers working files
+.superpowers/
+
+# Recycle bin (safe-delete)
+.RecycleBin/

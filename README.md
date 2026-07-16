@@ -1,123 +1,125 @@
 # card-battle-framework
 
-通用卡牌对战框架，二分结构：`framework/`（游戏无关引擎 + UI 外壳）+ `card-games/<game>/`（每游戏配置 + 入口）。当前承载 `card-games/` 下各游戏包。
+> English | [中文](README.zh-CN.md)
 
-## 前置条件
+A generic card battle framework with a two-part structure: `framework/` (game-agnostic engine + UI shell) + `card-games/<game>/` (per-game config + entry points). Currently hosts game packages under `card-games/`.
 
-- Node.js ≥ 16（需支持 `--experimental-vm-modules`）
-- npm install（含联网运行时依赖 `ws`，用于联网对战 WebSocket 服务器）
+## Prerequisites
 
-## 框架命令（通用格式）
+- Node.js >= 16 (requires `--experimental-vm-modules`)
+- `npm install` (includes `ws` runtime dependency for online battle WebSocket server)
 
-框架级命令需通过 `-- <game>` 指定游戏，未指定时会报错并列出可用游戏：
+## Framework Commands (Generic Format)
+
+Framework-level commands require specifying the game via `-- <game>`. Without a game, an error is shown with a list of available games:
 
 ```bash
 npm run <command> -- <game>
 
-# 列出所有可用游戏
+# List all available games
 npm run games
 ```
 
-| 命令 | 用途 |
-|------|------|
-| `npm run games` | 列出所有可用游戏 |
-| `npm run build:esm -- <game>` | CJS→ESM 构建 |
-| `npm run gen:cards -- <game>` | 卡池数据生成 |
-| `npm run desktop -- <game>` | 桌面开发模式 |
-| `npm run release -- <game>` | 发布构建 |
+| Command | Purpose |
+|---------|---------|
+| `npm run games` | List all available games |
+| `npm run build:esm -- <game>` | CJS→ESM build |
+| `npm run gen:cards -- <game>` | Card pool data generation |
+| `npm run desktop -- <game>` | Desktop dev mode |
+| `npm run release -- <game>` | Release build |
 
-## 构建命令
+## Build Commands
 
-| 用途 | 通用格式 | crimsonfront 快捷 |
-|------|----------|------------------|
-| CJS→ESM 构建 | `npm run build:esm -- <game>` | `npm run build:esm:crimsonfront` |
-| 卡池数据生成 | `npm run gen:cards -- <game>` | `npm run gen:cards:crimsonfront` |
-| 视频加密 | `npm run build:videos -- <game>` | `npm run build:videos:crimsonfront` |
-| 清理构建产物 | `npm run clean` | - |
-| 深度清理（含 node_modules） | `npm run clean:deep` | - |
+| Purpose | Generic Format | crimsonfront Shortcut |
+|---------|---------------|----------------------|
+| CJS→ESM build | `npm run build:esm -- <game>` | `npm run build:esm:crimsonfront` |
+| Card pool generation | `npm run gen:cards -- <game>` | `npm run gen:cards:crimsonfront` |
+| Video encryption | `npm run build:videos -- <game>` | `npm run build:videos:crimsonfront` |
+| Clean build output | `npm run clean` | - |
+| Deep clean (incl. node_modules) | `npm run clean:deep` | - |
 
-- ESM 构建：把 `framework/engine/` 和 `card-games/<game>/config/` 下的 CJS `.js` 转为 ESM `.mjs`，输出到对应 `dist/` 目录。engine 始终连带构建。
-- 卡池生成：从 `card-games/<game>/config/cards.js` 生成 `cards.data.mjs`（ESM 卡池镜像）。
-- 视频加密：本地开发时保存原始 MP4 文件，构建/发布时自动对 `card-games/<game>/config/assets/videos/` 目录下的 MP4 文件执行 XOR 混淆加密为 `.bin`，需在 `config/videoCrypt.mjs` 中配置密钥和文件清单。打包时仅包含加密的 `.bin` 文件。
-- 上表以 crimsonfront 为示例；新增游戏按 `docs/new_game_guidance/` 添加。
+- **ESM build**: Converts CJS `.js` files under `framework/engine/` and `card-games/<game>/config/` to ESM `.mjs`, output to corresponding `dist/` directories. Engine is always built alongside.
+- **Card pool generation**: Generates `cards.data.mjs` (ESM card pool mirror) from `card-games/<game>/config/cards.js`.
+- **Video encryption**: During local dev, original MP4 files are kept. During build/release, MP4s under `card-games/<game>/config/assets/videos/` are XOR-encrypted to `.bin` files. Keys and file manifests are configured in `config/videoCrypt.mjs`. Only encrypted `.bin` files are included in packages.
+- The table above uses crimsonfront as an example; new games follow `docs/new_game_guidance/`.
 
-## 开发命令
+## Development Commands
 
-| 用途 | 命令 |
-|------|------|
-| 全量测试 | `npm test` |
-| 单文件测试 | `NODE_OPTIONS='--experimental-vm-modules' npx jest <file> --verbose` |
-| crimsonfront CLI 冒烟 | `npm run crimsonfront` |
-| crimsonfront 联网服务器 | `npm run crimsonfront:server`（WebSocket 服务器，监听 8099） |
-| 浏览器运行 | `python3 -m http.server 8000` → `localhost:8000/card-games/<game>/web/` |
-| 桌面开发模式（指定游戏） | `npm run desktop -- <game>` |
-| 桌面开发模式（快捷） | `npm run desktop:crimsonfront` |
+| Purpose | Command |
+|---------|---------|
+| Full test suite | `npm test` |
+| Single file test | `NODE_OPTIONS='--experimental-vm-modules' npx jest <file> --verbose` |
+| crimsonfront CLI smoke test | `npm run crimsonfront` |
+| crimsonfront online server | `npm run crimsonfront:server` (WebSocket server, port 8099) |
+| Browser run | `python3 -m http.server 8000` → `localhost:8000/card-games/<game>/web/` |
+| Desktop dev mode (generic) | `npm run desktop -- <game>` |
+| Desktop dev mode (shortcut) | `npm run desktop:crimsonfront` |
 
-- 桌面开发模式：必须指定游戏，未指定时会列出可用游戏清单。
-- 联网对战：先起 `npm run crimsonfront:server`（WS 监听 8099），再用静态服务器打开 `web/`，首页点「联网对战」进入大厅。
-- 桌面模式：内嵌 WebSocket 服务器，无需额外启动服务端，直接进入对战。
+- **Desktop dev mode**: Must specify a game; without one, a list of available games is shown.
+- **Online battle**: Start `npm run crimsonfront:server` (WS on port 8099), then serve `web/` via a static server, and click "Online Battle" on the home screen to enter the lobby.
+- **Desktop mode**: Embeds a WebSocket server — no separate server process needed.
 
-## 发布命令
+## Release Commands
 
-| 用途 | 通用格式 | crimsonfront 快捷 |
-|------|----------|------------------|
-| 发布（指定平台） | `npm run release -- <game> --platform <mac/win>` | `npm run release:crimsonfront` |
-| 仅 macOS x64 发布 | `npm run release -- <game> --platform mac --arch x64` | `npm run release:crimsonfront:mac:x64` |
-| 仅 macOS arm64 发布 | `npm run release -- <game> --platform mac --arch arm64` | `npm run release:crimsonfront:mac:arm64` |
-| macOS Universal 发布 | `npm run release -- <game> --platform mac --arch universal` | `npm run release:crimsonfront:mac:universal` |
-| 仅 Windows 发布 | `npm run release -- <game> --platform win` | `npm run release:crimsonfront:win` |
+| Purpose | Generic Format | crimsonfront Shortcut |
+|---------|---------------|----------------------|
+| Release (specify platform) | `npm run release -- <game> --platform <mac/win>` | `npm run release:crimsonfront` |
+| macOS x64 only | `npm run release -- <game> --platform mac --arch x64` | `npm run release:crimsonfront:mac:x64` |
+| macOS arm64 only | `npm run release -- <game> --platform mac --arch arm64` | `npm run release:crimsonfront:mac:arm64` |
+| macOS Universal | `npm run release -- <game> --platform mac --arch universal` | `npm run release:crimsonfront:mac:universal` |
+| Windows only | `npm run release -- <game> --platform win` | `npm run release:crimsonfront:win` |
 
-- 发布前会自动执行 ESM 构建和视频加密，无需手动提前运行。
-- Windows 构建需在 macOS/Linux 上安装 wine：`brew install --cask wine-stable`。
-- 签名：添加 `--sign` 参数开启代码签名（需配置环境变量 CSC_LINK / APPLE_ID 等）。
+- Release automatically runs ESM build and video encryption beforehand — no manual pre-step needed.
+- Windows builds on macOS/Linux require wine: `brew install --cask wine-stable`.
+- Code signing: add `--sign` flag (requires env vars CSC_LINK / APPLE_ID etc.).
 
-## 项目结构
+## Project Structure
 
 ```
 card-battle-framework/
-├── framework/           # 游戏无关引擎 + UI 外壳
-│   ├── engine/          # 对战引擎（CJS 源 + dist/ ESM 产物）
-│   ├── ui/shell/        # UI 外壳（shell.css / fx.css / boot.js / app.js / screens/）
-│   ├── network/         # 联网层（WS 服务器/客户端/状态镜像/聊天/断线重连）
-│   ├── config/          # 配置装载（loadGamePack.js）
-│   └── desktop/         # Electron 桌面层（main.js / preload.js / icon-gen.py / icons/）
+├── framework/           # Game-agnostic engine + UI shell
+│   ├── engine/          # Battle engine (CJS source + dist/ ESM output)
+│   ├── ui/shell/        # UI shell (shell.css / fx.css / boot.js / app.js / screens/)
+│   ├── network/         # Network layer (WS server/client/state mirror/chat/reconnect)
+│   ├── config/          # Config loader (loadGamePack.js)
+│   └── desktop/         # Electron desktop layer (main.js / preload.js / icon-gen.py / icons/)
 ├── card-games/
-│   └── <game>/         # 每款游戏（如 crimsonfront）
-│       ├── config/      # 卡牌/效果/规则/主题/预设/FX（含 videoCrypt.mjs 视频加密配置）
+│   └── <game>/         # Each game (e.g. crimsonfront)
+│       ├── config/      # Cards/effects/rules/theme/presets/FX (incl. videoCrypt.mjs)
 │       │   └── assets/
-│       │       ├── videos/   # 视频资源（本地开发用 MP4，构建后生成 BIN）
-│       │       └── cards/    # 卡牌图片
-│       ├── run.js       # CLI 入口
-│       ├── server.js    # 联网对战 WS 服务器入口（node card-games/<game>/server.js [port]）
-│       └── web/         # 浏览器入口
-├── tooling/build/       # 构建脚本（convert-to-esm / gen-card-data / clean / gen-config / encrypt-videos / release / prepare-assets）
-├── dist/                # 桌面发布产物（dmg / exe）
-└── docs/                # 文档 + prompts
+│       │       ├── videos/   # Video assets (MP4 for dev, BIN after build)
+│       │       └── cards/    # Card images
+│       ├── run.js       # CLI entry
+│       ├── server.js    # Online WS server entry (node card-games/<game>/server.js [port])
+│       └── web/         # Browser entry
+├── tooling/build/       # Build scripts (convert-to-esm / gen-card-data / clean / gen-config / encrypt-videos / release / prepare-assets)
+├── dist/                # Desktop release artifacts (dmg / exe)
+└── docs/                # Docs + prompts
 ```
 
-## 路径处理模式
+## Path Handling Pattern
 
-框架采用统一的 `appRoot` 路径处理模式，确保资源在浏览器和 Electron 环境中均能正确加载：
+The framework uses a unified `appRoot` path handling pattern to ensure resources load correctly in both browser and Electron environments:
 
-- **浏览器环境**：资源路径使用绝对路径（如 `/framework/ui/shell/shell.css`），由静态服务器提供服务
-- **Electron 环境**：`preload.js` 注入 `window.electronAPI.appRoot`（项目根目录的 `file://` URL），所有绝对路径自动加上 `appRoot` 前缀
+- **Browser**: Resource paths use absolute paths (e.g. `/framework/ui/shell/shell.css`), served by a static server.
+- **Electron**: `preload.js` injects `window.electronAPI.appRoot` (a `file://` URL of the project root). All absolute paths are automatically prefixed with `appRoot`.
 
-**路径处理规则**：
+**Path resolution rules:**
 
-| 路径类型 | 浏览器环境 | Electron 环境 |
-|----------|-----------|--------------|
-| CSS 样式表 | `/framework/ui/shell/shell.css` | `appRoot + /framework/ui/shell/shell.css` |
-| JS 模块 | `/card-games/crimsonfront/config/theme.mjs` | `appRoot + /card-games/crimsonfront/config/theme.mjs` |
-| 主题图片 | `/card-games/crimsonfront/config/assets/title_splash.png` | `appRoot + /card-games/crimsonfront/config/assets/title_splash.png` |
-| 视频资源 | `/card-games/crimsonfront/config/assets/videos/*.bin` | `appRoot + /card-games/crimsonfront/config/assets/videos/*.bin` |
+| Path Type | Browser | Electron |
+|-----------|---------|----------|
+| CSS stylesheet | `/framework/ui/shell/shell.css` | `appRoot + /framework/ui/shell/shell.css` |
+| JS module | `/card-games/crimsonfront/config/theme.mjs` | `appRoot + /card-games/crimsonfront/config/theme.mjs` |
+| Theme image | `/card-games/crimsonfront/config/assets/title_splash.png` | `appRoot + /card-games/crimsonfront/config/assets/title_splash.png` |
+| Video resource | `/card-games/crimsonfront/config/assets/videos/*.bin` | `appRoot + /card-games/crimsonfront/config/assets/videos/*.bin` |
 
-**经验教训**：避免使用 `../` 相对路径拼凑，应建立统一的路径处理函数，通过环境变量判断运行环境，确保跨环境一致性。
+**Lesson learned**: Avoid `../` relative path concatenation. Use a unified path handling function that detects the runtime environment to ensure cross-environment consistency.
 
-## 新游戏开发
+## New Game Development
 
-参见 `docs/new_game_guidance/DEVELOPMENT_GUIDE.md` 了解如何在此框架上创建新游戏。
+See `docs/new_game_guidance/DEVELOPMENT_GUIDE.md` for how to create a new game on this framework.
 
-新增游戏时只需在 `package.json` 的 `scripts` 中追加脚本（构建脚本本身不用改，已自动发现 + CLI 参数过滤）：
+To add a new game, append scripts to `package.json` (build scripts themselves don't need changes — they auto-discover + filter by CLI arg):
 
 ```json
 "<game>": "node card-games/<game>/run.js",

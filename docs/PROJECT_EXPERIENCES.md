@@ -1,7 +1,7 @@
 # 项目经验与决策记录 — card-battle-framework（通用卡牌对战框架）
 
 > **何时读我**：想了解某切片「当初为什么这么做」、复用其架构/踩坑经验，或续做相关功能时。
-> **来源**：本文档从已交付切片的实施计划（`docs/superpowers/plans/`）与需求规格（`docs/superpowers/specs/`）提炼而来（最近一次归档：2026-07-11，覆盖引擎抽取、DragonBall 游戏包、UI 外壳+主题、图鉴屏、卡组/设置/个人三屏+home 升级、对战屏六套切片 + 仓库结构重构、赛博朋克 HUD 全量重构、页签栏移顶、构建脚本按游戏入参、新游戏开发指导、项目级重生成提示词；2026-07-13 追加联网对战 + 对战内聊天切片（§15），并删除对应 online-battle-chat 计划/规格；2026-07-14 追加游戏构建与桌面打包流水线（§16）、Electron 下载检查与失败处理（§17）、游戏异常处理与优雅退出（§18）、大文件缓存管理机制（§19）、系统依赖自动检测与安装（§20），并删除对应计划/规格）；提炼后原始过程文件已删除（本仓库无 git，删除不可逆）。逐命令等价/迁移缺口见本文档 §14。
+> **来源**：本文档从已交付切片的实施计划（`docs/superpowers/plans/`）与需求规格（`docs/superpowers/specs/`）提炼而来（最近一次归档：2026-07-16，覆盖引擎抽取、DragonBall 游戏包、UI 外壳+主题、图鉴屏、卡组/设置/个人三屏+home 升级、对战屏六套切片 + 仓库结构重构、赛博朋克 HUD 全量重构、页签栏移顶、构建脚本按游戏入参、新游戏开发指导、项目级重生成提示词；2026-07-13 追加联网对战 + 对战内聊天切片（§15）；2026-07-14 追加 §16–§20（构建流水线/Electron 下载/异常退出/缓存/系统依赖）；2026-07-16 追加 §28（双语 README 生成），并删除对应计划/规格）；提炼后原始过程文件已归档至 `.RecycleBin/`（本仓库无 git，删除不可逆）。逐命令等价/迁移缺口见本文档 §14。
 > **依赖**：完整模块索引见根目录 `MODULE_INDEX.md`；协作约束/命令速查见根目录 `AGENTS.md`。
 > **上游模板**：本框架是「以 `crimsonfront/docs/prompts/DESIGN_PROMPT.md`（灰盒对照提示词模板）为唯一真交付物」的第二条 dogfooding 主线——把两款用同一模板生成的主题游戏（crimsonfront / dragonball）抽成「共享底层 + 差异配置 + 共用外壳」的框架。
 
@@ -274,3 +274,10 @@
 - **踩坑**（含解法）：`.deck-editor` 的 `padding-top` 仅 12px，而固定 tab-bar 高 60px，导致编辑器顶栏（返回按钮、卡组名称输入框、保存按钮）被完全遮挡 → 统一改为 76px。`.placeholder-screen`（32px）、`.gallery-screen`/`.settings-screen`/`.profile-screen`/`.match-screen`（72px）均低于 76px 标准 → 同步修正。
 - **数据模型/契约/常量**：修改文件 `framework/ui/shell/shell.css`，6 处 padding-top 改动：`.placeholder-screen` 32→76、`.gallery-screen` 72→76、`.deck-editor` 12→76、`.settings-screen` 72→76、`.profile-screen` 72→76、`.match-screen` 72→76。不改动：`.deck-screen`（100px）、`.home-screen`/`.lobby-screen`（floating tab-bar）、`.battle-screen`（tab-bar hidden）。
 - **经验复用建议**：新增屏幕时，若 tab-bar 为 normal（非 hidden/floating），`padding-top` 必须设为 76px（= tab-bar 高 60px + 16px 呼吸空间）；用 CSS 子类覆盖 `.screen` 基础 padding 时务必检查 padding-top 是否足够清空固定 tab-bar。
+
+### 28. 双语 README 生成（根框架 + crimsonfront 游戏包）`文档` `新功能` `P3` `i18n`
+- **决策**：为根框架和 crimsonfront 游戏包各生成一对镜像双语 README（`README.md` 英文 + `README.zh-CN.md` 中文），EN 文件顶部交叉链接到 ZH 文件反之亦然。根 `README.md` 从中文重写为英文，原中文内容移入 `README.zh-CN.md`。（来源: 2026-07-16-crimsonfront-readme-design.md / 2026-07-16-crimsonfront-readme.md）
+- **选型理由**：方案 A（两份独立镜像文件，结构一致）vs 方案 B（单文件双语并列）vs 方案 C（英文全量 + 中文仅玩法段）。选 A：GitHub 渲染体验好、两种语言读者各取所需，符合 Vue/Vite 开源项目惯例；缺点是两份需同步维护，但文档变更频率低可接受。
+- **踩坑**（含解法）：无。纯文档任务，内容已在计划中完全指定，实施无意外。
+- **数据模型/契约/常量**：产出 4 文件：`README.md`（131 行英文）、`README.zh-CN.md`（131 行中文）、`card-games/crimsonfront/README.md`（115 行英文）、`card-games/crimsonfront/README.zh-CN.md`（115 行中文）。交叉链接格式：EN 文件 `> English | [中文](README.zh-CN.md)`，ZH 文件 `> [English](README.md) | 中文`。crimsonfront README 结构 8 节：Title→Gameplay→Quick Start→Project Structure→Build Commands→Configuration→Further Reading→License。根 README 结构 10 节：Title→Prerequisites→Framework Commands→Build Commands→Development Commands→Release Commands→Project Structure→Path Handling→New Game Development。
+- **经验复用建议**：为游戏包生成 README 时，先读 `meta.js`（游戏 id/名/阵营色）+ `rules.js`（规则参数）+ `presetDecks.mjs`（预设数量）+ `cards.js`（卡牌分布/稀有度）提取事实，避免手抄错误；双语文件用交叉链接互指，不用 HTML 注释折叠；玩法部分概述级即可（不逐卡列举），开发者向部分指向框架级文档而非复述。
