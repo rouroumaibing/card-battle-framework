@@ -40,6 +40,41 @@ export function clean({ deep = false, root = ROOT } = {}) {
     console.log('[SKIP] no .DS_Store found');
   }
 
+  // Engine ESM build output
+  const engineDistPath = path.join(root, 'framework', 'engine', 'dist');
+  if (fs.existsSync(engineDistPath)) {
+    fs.rmSync(engineDistPath, { recursive: true, force: true });
+    console.log('[OK] deleted framework/engine/dist/');
+  } else {
+    console.log('[SKIP] framework/engine/dist/ not found');
+  }
+
+  // Per-game ESM build output + card pool mirror
+  const gamesRoot = path.join(root, 'card-games');
+  let gameDistCount = 0;
+  let cardDataCount = 0;
+  if (fs.existsSync(gamesRoot)) {
+    for (const gameDir of fs.readdirSync(gamesRoot, { withFileTypes: true })) {
+      if (!gameDir.isDirectory()) continue;
+      const gameDist = path.join(gamesRoot, gameDir.name, 'config', 'dist');
+      if (fs.existsSync(gameDist)) {
+        fs.rmSync(gameDist, { recursive: true, force: true });
+        gameDistCount++;
+      }
+      const cardData = path.join(gamesRoot, gameDir.name, 'config', 'cards.data.mjs');
+      if (fs.existsSync(cardData)) {
+        fs.rmSync(cardData);
+        cardDataCount++;
+      }
+    }
+  }
+  console.log(gameDistCount > 0
+    ? `[OK] deleted ${gameDistCount} game config/dist/ director${gameDistCount === 1 ? 'y' : 'ies'}`
+    : '[SKIP] no game config/dist/ found');
+  console.log(cardDataCount > 0
+    ? `[OK] deleted ${cardDataCount} cards.data.mjs file${cardDataCount === 1 ? '' : 's'}`
+    : '[SKIP] no cards.data.mjs found');
+
   if (deep) {
     const nmPath = path.join(root, 'node_modules');
     if (fs.existsSync(nmPath)) {
