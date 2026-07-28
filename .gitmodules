@@ -1,0 +1,3 @@
+[submodule "card-games"]
+	path = card-games
+	url = https://github.com/rouroumaibing/card-games.git
